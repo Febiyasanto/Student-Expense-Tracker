@@ -118,3 +118,7 @@ Febiya S Anto
 
 
 
+
+## Dashboard Screenshot
+
+![Student Expense Tracker Dashboard](screenshots/dashboard.png)
