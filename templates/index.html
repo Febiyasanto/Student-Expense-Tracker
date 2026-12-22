@@ -8,75 +8,49 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            color: #20263a;
-        }
-        header {
-            background: #242b64;
-            color: white;
-            padding: 24px 6%;
-        }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f4f6fb; color: #20263a; }
+        header { background: #242b64; color: white; padding: 24px 6%; }
         header h1 { margin: 0 0 8px; }
         header p { margin: 0; color: #d8dcff; }
         main { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 18px;
-        }
-        .card, section {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px #18234a12;
-        }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+        .card, section { background: white; padding: 22px; border-radius: 12px; box-shadow: 0 3px 15px #18234a12; }
         .card p { color: #69718a; margin: 0 0 12px; }
         .card h2 { margin: 0; font-size: 27px; }
         section { margin-top: 22px; }
         h2 { margin-top: 0; }
         input, select, button {
-            padding: 11px;
-            border: 1px solid #d9deeb;
-            border-radius: 7px;
-            font-size: 14px;
+            padding: 11px; border: 1px solid #d9deeb;
+            border-radius: 7px; font-size: 14px;
         }
         input, select { max-width: 100%; }
         button, .export {
-            background: #4c54c9;
-            color: white;
-            border: 0;
-            cursor: pointer;
-            text-decoration: none;
-            padding: 11px 16px;
-            border-radius: 7px;
+            background: #4c54c9; color: white; border: 0;
+            cursor: pointer; text-decoration: none;
+            padding: 11px 16px; border-radius: 7px;
         }
         button:hover, .export:hover { background: #343ca5; }
         form .fields {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-            margin-bottom: 12px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px; margin-bottom: 12px;
         }
         .messages { padding: 12px; border-radius: 7px; margin: 12px 0; }
         .success { background: #e0f7e9; color: #176b38; }
         .error { background: #ffe7e7; color: #a12626; }
         .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        table { width: 100%; border-collapse: collapse; min-width: 750px; }
         th, td { padding: 13px; border-bottom: 1px solid #edf0f5; text-align: left; }
         th { color: #66708a; }
         .delete { background: #dc4545; }
         .delete:hover { background: #b52d2d; }
-        .charts {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-        }
+        .edit { background: #16834a; }
+        .edit:hover { background: #116438; }
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
         .chart-box { min-width: 0; height: 280px; }
         .filter { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
         .budget-line { color: #555f79; }
+        .edit-form { display: none; margin-top: 12px; padding: 15px; background: #f4f6fb; border-radius: 8px; }
+        .edit-form.visible { display: block; }
         @media(max-width: 600px) {
             header { padding: 22px; }
             main { padding: 0 12px; }
@@ -182,6 +156,7 @@
                         <th>Category</th>
                         <th>Amount</th>
                         <th>Notes</th>
+                        <th>Edit</th>
                         <th>Delete</th>
                     </tr>
                 </thead>
@@ -194,6 +169,10 @@
                         <td>₹{{ "%.2f"|format(expense.amount) }}</td>
                         <td>{{ expense.notes }}</td>
                         <td>
+                            <button type="button" class="edit"
+                                onclick="toggleEdit({{ expense.id }})">Edit</button>
+                        </td>
+                        <td>
                             <form action="{{ url_for('delete_expense', expense_id=expense.id) }}"
                                   method="POST"
                                   onsubmit="return confirm('Delete this expense?')">
@@ -201,8 +180,39 @@
                             </form>
                         </td>
                     </tr>
+                    <tr>
+                        <td colspan="7">
+                            <div class="edit-form" id="edit-{{ expense.id }}">
+                                <h3>Edit Expense</h3>
+                                <form action="{{ url_for('edit_expense', expense_id=expense.id) }}"
+                                      method="POST">
+                                    <div class="fields">
+                                        <input name="title" value="{{ expense.title }}" required>
+                                        <input name="amount" type="number" min="0.01" step="0.01"
+                                               value="{{ expense.amount }}" required>
+                                        <select name="category" required>
+                                            {% for item in categories %}
+                                                <option value="{{ item }}"
+                                                    {% if expense.category == item %}selected{% endif %}>
+                                                    {{ item }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="date" name="expense_date"
+                                               value="{{ expense.expense_date }}" required>
+                                        <input name="notes" value="{{ expense.notes }}"
+                                               placeholder="Notes (optional)">
+                                    </div>
+                                    <button type="submit" class="edit">Save Changes</button>
+                                    <button type="button" onclick="toggleEdit({{ expense.id }})">
+                                        Cancel
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
                 {% else %}
-                    <tr><td colspan="6">No expenses found for this month.</td></tr>
+                    <tr><td colspan="7">No expenses found for this month.</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
@@ -219,6 +229,11 @@
 </main>
 
 <script>
+    function toggleEdit(id) {
+        const form = document.getElementById("edit-" + id);
+        form.classList.toggle("visible");
+    }
+
     const categoryLabels = {{ category_data | map(attribute='category') | list | tojson }};
     const categoryValues = {{ category_data | map(attribute='total') | list | tojson }};
     const monthlyLabels = {{ monthly_data | map(attribute='month') | list | tojson }};
@@ -230,8 +245,11 @@
             labels: categoryLabels,
             datasets: [{ label: 'Expenses', data: categoryValues }]
         },
-        options: { responsive: true, maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Spending by Category' } } }
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { title: { display: true, text: 'Spending by Category' } }
+        }
     });
 
     new Chart(document.getElementById('monthlyChart'), {
@@ -240,8 +258,11 @@
             labels: monthlyLabels,
             datasets: [{ label: 'Monthly Spending (₹)', data: monthlyValues }]
         },
-        options: { responsive: true, maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Monthly Spending Trend' } } }
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { title: { display: true, text: 'Monthly Spending Trend' } }
+        }
     });
 </script>
 </body>
