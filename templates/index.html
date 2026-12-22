@@ -6,65 +6,179 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Expense Tracker</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: Arial, sans-serif; background: #f4f6fb; color: #20263a; }
-        header { background: #242b64; color: white; padding: 24px 6%; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #20263a;
+        }
+
+        header {
+            background: #242b64;
+            color: white;
+            padding: 24px 6%;
+        }
+
         header h1 { margin: 0 0 8px; }
         header p { margin: 0; color: #d8dcff; }
-        main { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
-        .card, section { background: white; padding: 22px; border-radius: 12px; box-shadow: 0 3px 15px #18234a12; }
+
+        .account {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .logout {
+            background: #ffffff;
+            color: #242b64;
+            padding: 9px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .logout:hover { background: #e1e4ff; }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .card, section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #18234a12;
+        }
+
         .card p { color: #69718a; margin: 0 0 12px; }
         .card h2 { margin: 0; font-size: 27px; }
+
         section { margin-top: 22px; }
         h2 { margin-top: 0; }
+
         input, select, button {
-            padding: 11px; border: 1px solid #d9deeb;
-            border-radius: 7px; font-size: 14px;
+            padding: 11px;
+            border: 1px solid #d9deeb;
+            border-radius: 7px;
+            font-size: 14px;
         }
+
         input, select { max-width: 100%; }
+
         button, .export {
-            background: #4c54c9; color: white; border: 0;
-            cursor: pointer; text-decoration: none;
-            padding: 11px 16px; border-radius: 7px;
+            background: #4c54c9;
+            color: white;
+            border: 0;
+            cursor: pointer;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 7px;
         }
+
         button:hover, .export:hover { background: #343ca5; }
+
         form .fields {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px; margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
         }
-        .messages { padding: 12px; border-radius: 7px; margin: 12px 0; }
+
+        .messages {
+            padding: 12px;
+            border-radius: 7px;
+            margin: 12px 0;
+        }
+
         .success { background: #e0f7e9; color: #176b38; }
         .error { background: #ffe7e7; color: #a12626; }
+
         .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 750px; }
-        th, td { padding: 13px; border-bottom: 1px solid #edf0f5; text-align: left; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #edf0f5;
+            text-align: left;
+        }
+
         th { color: #66708a; }
+
         .delete { background: #dc4545; }
         .delete:hover { background: #b52d2d; }
+
         .edit { background: #16834a; }
         .edit:hover { background: #116438; }
-        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
         .chart-box { min-width: 0; height: 280px; }
-        .filter { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+
+        .filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
         .budget-line { color: #555f79; }
-        .edit-form { display: none; margin-top: 12px; padding: 15px; background: #f4f6fb; border-radius: 8px; }
+
+        .edit-form {
+            display: none;
+            margin-top: 12px;
+            padding: 15px;
+            background: #f4f6fb;
+            border-radius: 8px;
+        }
+
         .edit-form.visible { display: block; }
+
         @media(max-width: 600px) {
             header { padding: 22px; }
             main { padding: 0 12px; }
             .card, section { padding: 17px; }
+            .account { justify-content: space-between; }
         }
     </style>
 </head>
+
 <body>
+
 <header>
     <h1>Student Expense Tracker</h1>
     <p>Manage your money. Track your spending. Save smarter.</p>
+
+    <div class="account">
+        <span>Welcome, {{ session['username'] }}!</span>
+        <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+    </div>
 </header>
 
 <main>
+
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
             <div class="messages {{ category }}">{{ message }}</div>
@@ -76,10 +190,12 @@
             <p>Total Monthly Expenses</p>
             <h2>₹{{ "%.2f"|format(total) }}</h2>
         </div>
+
         <div class="card">
             <p>Monthly Budget</p>
             <h2>₹{{ "%.2f"|format(budget) }}</h2>
         </div>
+
         <div class="card">
             <p>Remaining Budget</p>
             <h2 style="color:{{ '#d94343' if remaining < 0 else '#16834a' }}">
@@ -90,33 +206,43 @@
 
     <section>
         <h2>Add New Expense</h2>
+
         <form action="{{ url_for('add_expense') }}" method="POST">
             <div class="fields">
                 <input name="title" placeholder="Expense title" required>
-                <input name="amount" type="number" step="0.01" min="0.01" placeholder="Amount (₹)" required>
+
+                <input name="amount" type="number" step="0.01"
+                       min="0.01" placeholder="Amount (₹)" required>
+
                 <select name="category" required>
                     <option value="">Select category</option>
                     {% for item in categories %}
                         <option value="{{ item }}">{{ item }}</option>
                     {% endfor %}
                 </select>
+
                 <input name="expense_date" type="date" required>
                 <input name="notes" placeholder="Notes (optional)">
             </div>
+
             <button type="submit">+ Add Expense</button>
         </form>
     </section>
 
     <section>
         <h2>Monthly Budget</h2>
+
         <form action="{{ url_for('set_budget') }}" method="POST">
             <div class="fields">
                 <input type="month" name="month" value="{{ month }}" required>
+
                 <input type="number" name="budget" min="0" step="0.01"
                        value="{{ budget }}" placeholder="Enter monthly budget" required>
             </div>
+
             <button type="submit">Save Budget</button>
         </form>
+
         <p class="budget-line">
             {% if budget > 0 %}
                 {% if total > budget %}
@@ -132,19 +258,29 @@
 
     <section>
         <h2>Expense History</h2>
+
         <form method="GET" class="filter">
             <input type="month" name="month" value="{{ month }}">
-            <input type="search" name="search" placeholder="Search title" value="{{ search }}">
+
+            <input type="search" name="search"
+                   placeholder="Search title" value="{{ search }}">
+
             <select name="category">
                 <option value="">All categories</option>
+
                 {% for item in categories %}
-                    <option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>
+                    <option value="{{ item }}"
+                        {% if selected_category == item %}selected{% endif %}>
                         {{ item }}
                     </option>
                 {% endfor %}
             </select>
+
             <button type="submit">Filter</button>
-            <a class="export" href="{{ url_for('export_csv') }}">Export CSV</a>
+
+            <a class="export" href="{{ url_for('export_csv') }}">
+                Export CSV
+            </a>
         </form>
 
         <div class="table-wrap">
@@ -160,6 +296,7 @@
                         <th>Delete</th>
                     </tr>
                 </thead>
+
                 <tbody>
                 {% for expense in expenses %}
                     <tr>
@@ -168,10 +305,14 @@
                         <td>{{ expense.category }}</td>
                         <td>₹{{ "%.2f"|format(expense.amount) }}</td>
                         <td>{{ expense.notes }}</td>
+
                         <td>
                             <button type="button" class="edit"
-                                onclick="toggleEdit({{ expense.id }})">Edit</button>
+                                onclick="toggleEdit({{ expense.id }})">
+                                Edit
+                            </button>
                         </td>
+
                         <td>
                             <form action="{{ url_for('delete_expense', expense_id=expense.id) }}"
                                   method="POST"
@@ -180,16 +321,23 @@
                             </form>
                         </td>
                     </tr>
+
                     <tr>
                         <td colspan="7">
                             <div class="edit-form" id="edit-{{ expense.id }}">
                                 <h3>Edit Expense</h3>
+
                                 <form action="{{ url_for('edit_expense', expense_id=expense.id) }}"
                                       method="POST">
+
                                     <div class="fields">
-                                        <input name="title" value="{{ expense.title }}" required>
-                                        <input name="amount" type="number" min="0.01" step="0.01"
+                                        <input name="title"
+                                               value="{{ expense.title }}" required>
+
+                                        <input name="amount" type="number"
+                                               min="0.01" step="0.01"
                                                value="{{ expense.amount }}" required>
+
                                         <select name="category" required>
                                             {% for item in categories %}
                                                 <option value="{{ item }}"
@@ -198,21 +346,32 @@
                                                 </option>
                                             {% endfor %}
                                         </select>
+
                                         <input type="date" name="expense_date"
                                                value="{{ expense.expense_date }}" required>
-                                        <input name="notes" value="{{ expense.notes }}"
+
+                                        <input name="notes"
+                                               value="{{ expense.notes }}"
                                                placeholder="Notes (optional)">
                                     </div>
-                                    <button type="submit" class="edit">Save Changes</button>
-                                    <button type="button" onclick="toggleEdit({{ expense.id }})">
+
+                                    <button type="submit" class="edit">
+                                        Save Changes
+                                    </button>
+
+                                    <button type="button"
+                                            onclick="toggleEdit({{ expense.id }})">
                                         Cancel
                                     </button>
                                 </form>
                             </div>
                         </td>
                     </tr>
+
                 {% else %}
-                    <tr><td colspan="7">No expenses found for this month.</td></tr>
+                    <tr>
+                        <td colspan="7">No expenses found for this month.</td>
+                    </tr>
                 {% endfor %}
                 </tbody>
             </table>
@@ -221,11 +380,18 @@
 
     <section>
         <h2>Expense Analytics</h2>
+
         <div class="charts">
-            <div class="chart-box"><canvas id="categoryChart"></canvas></div>
-            <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+            <div class="chart-box">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <canvas id="monthlyChart"></canvas>
+            </div>
         </div>
     </section>
+
 </main>
 
 <script>
@@ -236,6 +402,7 @@
 
     const categoryLabels = {{ category_data | map(attribute='category') | list | tojson }};
     const categoryValues = {{ category_data | map(attribute='total') | list | tojson }};
+
     const monthlyLabels = {{ monthly_data | map(attribute='month') | list | tojson }};
     const monthlyValues = {{ monthly_data | map(attribute='total') | list | tojson }};
 
@@ -243,12 +410,20 @@
         type: 'doughnut',
         data: {
             labels: categoryLabels,
-            datasets: [{ label: 'Expenses', data: categoryValues }]
+            datasets: [{
+                label: 'Expenses',
+                data: categoryValues
+            }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Spending by Category' } }
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Spending by Category'
+                }
+            }
         }
     });
 
@@ -256,14 +431,23 @@
         type: 'bar',
         data: {
             labels: monthlyLabels,
-            datasets: [{ label: 'Monthly Spending (₹)', data: monthlyValues }]
+            datasets: [{
+                label: 'Monthly Spending (₹)',
+                data: monthlyValues
+            }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Monthly Spending Trend' } }
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Monthly Spending Trend'
+                }
+            }
         }
     });
 </script>
+
 </body>
 </html>
